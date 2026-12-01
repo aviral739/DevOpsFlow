@@ -3,15 +3,1828 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pipeline | DevOpsFlow</title>
+  <title>CI/CD Pipeline | DevOpsFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <style>
+    :root {
+      --bg-base: #080B14;
+      --bg-surface: #111827;
+      --bg-surface-elevated: #161F33;
+      --bg-glass: rgba(17, 24, 39, 0.78);
+      --accent-purple: #8B5CF6;
+      --accent-blue: #3B82F6;
+      --accent-cyan: #06B6D4;
+      --accent-emerald: #10B981;
+      --accent-amber: #F59E0B;
+      --accent-rose: #F43F5E;
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(139, 92, 246, 0.38);
+      --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 20px 45px -20px rgba(0, 0, 0, 0.75);
+      --shadow-glow: 0 0 40px -10px rgba(139, 92, 246, 0.35);
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(139, 92, 246, 0.18), transparent 65%),
+        radial-gradient(ellipse 60% 45% at 90% 25%, rgba(59, 130, 246, 0.12), transparent 60%),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    }
+
+    p {
+      color: var(--text-secondary);
+    }
+
+    .container {
+      max-width: 1240px;
+      padding: 0 1.25rem;
+    }
+
+    /* ========================
+       COMMON NAVBAR
+       ======================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(8, 11, 20, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 700;
+      font-size: 1.125rem;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.45);
+      flex-shrink: 0;
+    }
+
+    .brand-tag {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.15);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      color: #C4B5FD;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      list-style: none;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+      border: 1px solid transparent;
+    }
+
+    .nav-link:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-link.active {
+      color: var(--text-primary);
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(59, 130, 246, 0.16));
+      border-color: rgba(139, 92, 246, 0.45);
+      box-shadow: 0 0 20px -6px rgba(139, 92, 246, 0.6);
+    }
+
+    .nav-toggle {
+      display: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (max-width: 820px) {
+      .nav-toggle {
+        display: inline-flex;
+      }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 70px;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 1rem 1.25rem 1.25rem;
+        background: rgba(8, 11, 20, 0.96);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .nav-link {
+        padding: 0.7rem 1rem;
+      }
+    }
+
+    /* ========================
+       PAGE HEADER
+       ======================== */
+    .page-hero {
+      padding: 3.5rem 0 2.5rem;
+      position: relative;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #C4B5FD;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.12);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      margin-bottom: 1rem;
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-purple);
+      box-shadow: 0 0 10px var(--accent-purple);
+    }
+
+    .page-hero h1 {
+      font-size: clamp(2rem, 4vw, 3.1rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      margin-bottom: 0.9rem;
+      background: linear-gradient(135deg, #FFFFFF 20%, #C4B5FD 65%, #93C5FD 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-subtitle {
+      max-width: 680px;
+      font-size: 1.0625rem;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.75rem 1.25rem;
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #FFFFFF;
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+      box-shadow: 0 8px 25px -6px rgba(139, 92, 246, 0.55);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+      box-shadow: 0 12px 30px -6px rgba(59, 130, 246, 0.6);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: wait;
+      transform: none;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.1rem;
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: rgba(139, 92, 246, 0.45);
+      background: var(--bg-surface-elevated);
+    }
+
+    /* ========================
+       SECTION COMMONS
+       ======================== */
+    .section {
+      padding: 2.5rem 0;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 0.35rem;
+    }
+
+    .section-desc {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      max-width: 660px;
+    }
+
+    /* ========================
+       PIPELINE VISUALIZATION (MAIN ATTRACTION)
+       ======================== */
+    .pipeline-stage-canvas {
+      position: relative;
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.92), rgba(11, 16, 29, 0.96));
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 1.75rem;
+      box-shadow: var(--shadow-card), var(--shadow-glow);
+      overflow: hidden;
+    }
+
+    .pipeline-stage-canvas::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(139, 92, 246, 0.14), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(59, 130, 246, 0.14), transparent 40%);
+      pointer-events: none;
+    }
+
+    .canvas-topbar {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .canvas-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      padding: 0.35rem 0.7rem;
+      border-radius: 8px;
+      background: rgba(8, 11, 20, 0.7);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .meta-pill strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .sim-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Connected 5-Stage Track */
+    .pipeline-track {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 0;
+    }
+
+    .stage-node {
+      position: relative;
+      flex: 1 1 0;
+      min-width: 0;
+      background: rgba(17, 24, 39, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 1.25rem 1.05rem;
+      cursor: pointer;
+      text-align: left;
+      color: inherit;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+
+    .stage-node:hover {
+      transform: translateY(-4px);
+      border-color: rgba(139, 92, 246, 0.5);
+      background: #151E31;
+    }
+
+    .stage-node.selected {
+      border-color: var(--accent-purple);
+      background: linear-gradient(180deg, rgba(139, 92, 246, 0.16), rgba(17, 24, 39, 0.95));
+      box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.35), 0 16px 35px -12px rgba(139, 92, 246, 0.45);
+    }
+
+    .stage-node.running {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.45), 0 0 30px -6px rgba(59, 130, 246, 0.6);
+    }
+
+    .stage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .stage-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #C4B5FD;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(139, 92, 246, 0.28);
+    }
+
+    .stage-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(59, 130, 246, 0.18));
+      border: 1px solid rgba(139, 92, 246, 0.32);
+      color: #E2E8F0;
+    }
+
+    .stage-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .stage-desc {
+      font-size: 0.835rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      flex-grow: 1;
+    }
+
+    .stage-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-top: 0.7rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.75rem;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      color: #6EE7B7;
+    }
+
+    .status-badge.status-running {
+      background: rgba(59, 130, 246, 0.15);
+      border-color: rgba(59, 130, 246, 0.4);
+      color: #93C5FD;
+    }
+
+    .status-badge.status-queued {
+      background: rgba(148, 163, 184, 0.12);
+      border-color: rgba(148, 163, 184, 0.28);
+      color: #CBD5E1;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .status-badge.status-running .status-dot {
+      animation: pulseDot 1s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.75); }
+    }
+
+    .stage-time {
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+
+    /* Connection Lines between stages */
+    .stage-connector {
+      flex: 0 0 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .connector-line {
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.7), rgba(59, 130, 246, 0.85));
+      position: relative;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .connector-line::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -60%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, #FFFFFF, transparent);
+      animation: flowPulse 2.2s linear infinite;
+    }
+
+    .connector-arrow {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--bg-base);
+      border: 1px solid rgba(59, 130, 246, 0.55);
+      display: grid;
+      place-items: center;
+      color: #93C5FD;
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.35);
+    }
+
+    @keyframes flowPulse {
+      0% { left: -60%; }
+      100% { left: 120%; }
+    }
+
+    /* Responsive Vertical Pipeline */
+    @media (max-width: 1024px) {
+      .pipeline-track {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .stage-connector {
+        flex: 0 0 34px;
+        width: 100%;
+      }
+
+      .connector-line {
+        width: 3px;
+        height: 100%;
+        background: linear-gradient(180deg, rgba(139, 92, 246, 0.7), rgba(59, 130, 246, 0.85));
+      }
+
+      .connector-line::after {
+        left: 0;
+        top: -60%;
+        width: 100%;
+        height: 60%;
+        background: linear-gradient(180deg, transparent, #FFFFFF, transparent);
+        animation: flowPulseVertical 2.2s linear infinite;
+      }
+
+      .connector-arrow svg {
+        transform: rotate(90deg);
+      }
+    }
+
+    @keyframes flowPulseVertical {
+      0% { top: -60%; }
+      100% { top: 120%; }
+    }
+
+    /* Interactive Stage Inspector */
+    .stage-inspector {
+      position: relative;
+      z-index: 1;
+      margin-top: 1.5rem;
+      background: rgba(8, 11, 20, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 1.25rem 1.4rem;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 1.25rem;
+      align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      .stage-inspector {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .inspector-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #C4B5FD;
+      margin-bottom: 0.35rem;
+    }
+
+    .inspector-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.4rem;
+    }
+
+    .inspector-text {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .inspector-specs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .spec-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.7rem 0.85rem;
+    }
+
+    .spec-box span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .spec-box code {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: #E2E8F0;
+      word-break: break-word;
+    }
+
+    /* ========================
+       PIPELINE EXPLANATION
+       ======================== */
+    .explanation-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .explain-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .explain-card:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-2px);
+    }
+
+    .explain-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .explain-step {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #93C5FD;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+    }
+
+    .explain-card h3 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .explain-card p {
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .explain-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .explain-list li {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .explain-list li::before {
+      content: "→";
+      color: var(--accent-purple);
+      font-weight: 700;
+    }
+
+    /* ========================
+       CI/CD WORKFLOW FLOW
+       ======================== */
+    .workflow-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 1.6rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .workflow-chain {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .wf-node {
+      flex: 1 1 135px;
+      background: rgba(8, 11, 20, 0.68);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 1rem 0.9rem;
+      text-align: center;
+      transition: border-color 0.2s ease;
+    }
+
+    .wf-node:hover {
+      border-color: rgba(59, 130, 246, 0.48);
+    }
+
+    .wf-role {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #C4B5FD;
+      margin-bottom: 0.3rem;
+    }
+
+    .wf-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.2rem;
+    }
+
+    .wf-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .wf-arrow {
+      color: var(--accent-blue);
+      font-size: 1.25rem;
+      font-weight: 700;
+      flex: 0 0 auto;
+      padding: 0 0.15rem;
+    }
+
+    @media (max-width: 720px) {
+      .wf-arrow {
+        display: none;
+      }
+    }
+
+    /* ========================
+       TECHNOLOGY CARDS
+       ======================== */
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 1.1rem;
+    }
+
+    .tech-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .tech-card:hover {
+      border-color: rgba(59, 130, 246, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .tech-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.28);
+      color: #93C5FD;
+    }
+
+    .tech-card h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .tech-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: #C4B5FD;
+    }
+
+    .tech-card p {
+      font-size: 0.875rem;
+      line-height: 1.55;
+    }
+
+    /* ========================
+       DEMONSTRATION LOG
+       ======================== */
+    .demo-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.95rem 1.15rem;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      margin-bottom: 1.25rem;
+      font-size: 0.875rem;
+      color: #FDE68A;
+    }
+
+    .demo-banner strong {
+      color: #FEF3C7;
+    }
+
+    .log-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 920px) {
+      .log-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .log-table-card,
+    .console-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.9rem 1.2rem;
+      background: rgba(8, 11, 20, 0.55);
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .card-bar-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .run-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .run-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 0.9rem;
+      padding: 1rem 1.2rem;
+      border: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.18s ease;
+    }
+
+    .run-row:last-child {
+      border-bottom: none;
+    }
+
+    .run-row:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .run-row.active {
+      background: rgba(139, 92, 246, 0.12);
+    }
+
+    .run-id {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #C4B5FD;
+    }
+
+    .run-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.2rem;
+    }
+
+    .run-meta {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .run-status {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .run-status.success {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      color: #6EE7B7;
+    }
+
+    .run-status.failed {
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #FDA4AF;
+    }
+
+    .console-body {
+      padding: 1.15rem 1.2rem;
+      background: #060911;
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      line-height: 1.7;
+      color: #CBD5E1;
+      min-height: 240px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    .log-ok { color: #34D399; }
+    .log-info { color: #60A5FA; }
+    .log-warn { color: #FBBF24; }
+    .log-err { color: #FB7185; }
+    .log-dim { color: #64748B; }
+
+    /* ========================
+       FOOTER
+       ======================== */
+    .site-footer {
+      margin-top: 3rem;
+      border-top: 1px solid var(--border-subtle);
+      padding: 2rem 0;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+  </style>
 </head>
 <body>
-  <main class="container">
-    <h1>DevOpsFlow – CI/CD Pipeline</h1>
-    <p>Pipeline page placeholder.</p>
+  <!-- Common Navigation Bar -->
+  <header class="site-header">
+    <div class="container">
+      <nav class="navbar" aria-label="Primary Navigation">
+        <a href="index.html" class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 18 22 12 16 6"></polyline>
+              <polyline points="8 6 2 12 8 18"></polyline>
+            </svg>
+          </span>
+          <span>DevOpsFlow</span>
+          <span class="brand-tag">CI/CD</span>
+        </a>
+
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+          <li><a href="pipeline.html" class="nav-link active" aria-current="page">CI/CD Pipeline</a></li>
+          <li><a href="deployments.html" class="nav-link">Deployments</a></li>
+          <li><a href="team.html" class="nav-link">Team</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Page Header -->
+    <section class="page-hero">
+      <div class="container">
+        <div class="hero-top">
+          <div>
+            <div class="eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              Automated Delivery Architecture
+            </div>
+            <h1>Continuous Integration &amp; Delivery</h1>
+            <p class="hero-subtitle">
+              Follow how every commit travels from a developer's local repository through automated compilation, verification tests, container packaging, and production deployment without manual intervention.
+            </p>
+          </div>
+          <div class="hero-actions">
+            <button type="button" class="btn-primary" id="simulateBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              Simulate Pipeline Run
+            </button>
+            <a href="#demo-log" class="btn-secondary">View Sample Logs</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pipeline Visualization (Main Attraction) -->
+    <section class="section" aria-labelledby="pipeline-viz-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="pipeline-viz-heading">Interactive 5-Stage Pipeline</h2>
+            <p class="section-desc">
+              Select any stage node below to inspect its inputs, automated checks, and artifacts, or run an illustrative step-by-step animation.
+            </p>
+          </div>
+        </div>
+
+        <div class="pipeline-stage-canvas">
+          <div class="canvas-topbar">
+            <div class="canvas-meta">
+              <span class="meta-pill">Workflow: <strong>devopsflow-ci.yml</strong></span>
+              <span class="meta-pill">Branch: <strong>main</strong></span>
+              <span class="meta-pill">Runner: <strong>ubuntu-latest</strong></span>
+            </div>
+            <span class="sim-note" id="simStatusText">Interactive blueprint — click a stage to inspect</span>
+          </div>
+
+          <div class="pipeline-track" id="pipelineTrack">
+            <!-- Stage 1: Source Code -->
+            <button type="button" class="stage-node selected" data-stage="0">
+              <div class="stage-head">
+                <span class="stage-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="18" cy="18" r="3"></circle>
+                    <circle cx="6" cy="6" r="3"></circle>
+                    <path d="M13 6h3a2 2 0 0 1 2 2v7"></path>
+                    <line x1="6" y1="9" x2="6" y2="21"></line>
+                  </svg>
+                </span>
+                <span class="stage-num">STAGE 01</span>
+              </div>
+              <div class="stage-title">Source Code</div>
+              <p class="stage-desc">Git push or pull request triggers the workflow and checks out the latest repository commit.</p>
+              <div class="stage-footer">
+                <span class="status-badge"><span class="status-dot"></span>Passed</span>
+                <span class="stage-time">4s</span>
+              </div>
+            </button>
+
+            <div class="stage-connector" aria-hidden="true">
+              <div class="connector-line"></div>
+              <div class="connector-arrow">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Stage 2: Build -->
+            <button type="button" class="stage-node" data-stage="1">
+              <div class="stage-head">
+                <span class="stage-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+                  </svg>
+                </span>
+                <span class="stage-num">STAGE 02</span>
+              </div>
+              <div class="stage-title">Build</div>
+              <p class="stage-desc">Installs dependencies, validates structure, and compiles assets into a clean build output.</p>
+              <div class="stage-footer">
+                <span class="status-badge"><span class="status-dot"></span>Passed</span>
+                <span class="stage-time">18s</span>
+              </div>
+            </button>
+
+            <div class="stage-connector" aria-hidden="true">
+              <div class="connector-line"></div>
+              <div class="connector-arrow">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Stage 3: Automated Testing -->
+            <button type="button" class="stage-node" data-stage="2">
+              <div class="stage-head">
+                <span class="stage-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 11l3 3L22 4"></path>
+                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                  </svg>
+                </span>
+                <span class="stage-num">STAGE 03</span>
+              </div>
+              <div class="stage-title">Automated Testing</div>
+              <p class="stage-desc">Executes unit, integration, and lint checks to catch regressions before packaging.</p>
+              <div class="stage-footer">
+                <span class="status-badge"><span class="status-dot"></span>Passed</span>
+                <span class="stage-time">26s</span>
+              </div>
+            </button>
+
+            <div class="stage-connector" aria-hidden="true">
+              <div class="connector-line"></div>
+              <div class="connector-arrow">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Stage 4: Docker Build -->
+            <button type="button" class="stage-node" data-stage="3">
+              <div class="stage-head">
+                <span class="stage-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                  </svg>
+                </span>
+                <span class="stage-num">STAGE 04</span>
+              </div>
+              <div class="stage-title">Docker Build</div>
+              <p class="stage-desc">Packages the verified app and runtime into an immutable, versioned container image.</p>
+              <div class="stage-footer">
+                <span class="status-badge"><span class="status-dot"></span>Passed</span>
+                <span class="stage-time">31s</span>
+              </div>
+            </button>
+
+            <div class="stage-connector" aria-hidden="true">
+              <div class="connector-line"></div>
+              <div class="connector-arrow">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Stage 5: Deployment -->
+            <button type="button" class="stage-node" data-stage="4">
+              <div class="stage-head">
+                <span class="stage-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path>
+                    <path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path>
+                    <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"></path>
+                    <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path>
+                  </svg>
+                </span>
+                <span class="stage-num">STAGE 05</span>
+              </div>
+              <div class="stage-title">Deployment</div>
+              <p class="stage-desc">Rolls out the container or static bundle to hosting and verifies live health checks.</p>
+              <div class="stage-footer">
+                <span class="status-badge"><span class="status-dot"></span>Passed</span>
+                <span class="stage-time">14s</span>
+              </div>
+            </button>
+          </div>
+
+          <!-- Stage Inspector -->
+          <div class="stage-inspector" id="stageInspector" aria-live="polite">
+            <div>
+              <div class="inspector-label" id="inspectorLabel">STAGE 01 · SOURCE CODE</div>
+              <h3 class="inspector-title" id="inspectorTitle">Repository Checkout &amp; Trigger</h3>
+              <p class="inspector-text" id="inspectorText">
+                When a developer pushes to main or opens a pull request on GitHub, GitHub Actions spins up an isolated runner and clones the exact commit SHA so every downstream step runs against reproducible source code.
+              </p>
+            </div>
+            <div class="inspector-specs">
+              <div class="spec-box">
+                <span>Trigger Event</span>
+                <code id="inspectorTrigger">push / pull_request</code>
+              </div>
+              <div class="spec-box">
+                <span>Primary Action</span>
+                <code id="inspectorCommand">actions/checkout@v4</code>
+              </div>
+              <div class="spec-box">
+                <span>Stage Output</span>
+                <code id="inspectorOutput">Verified commit workspace</code>
+              </div>
+              <div class="spec-box">
+                <span>Failure Policy</span>
+                <code id="inspectorPolicy">Abort pipeline immediately</code>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pipeline Explanation -->
+    <section class="section" aria-labelledby="explanation-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="explanation-heading">What Happens at Each Stage</h2>
+            <p class="section-desc">
+              A clear breakdown of the engineering responsibilities and quality gates enforced across the five pipeline stages.
+            </p>
+          </div>
+        </div>
+
+        <div class="explanation-grid">
+          <article class="explain-card">
+            <div class="explain-top">
+              <span class="explain-step">01 · Source Code</span>
+            </div>
+            <h3>Version Control &amp; Trigger</h3>
+            <p>
+              Developers commit changes to feature branches and push to GitHub. A webhook event notifies the CI runner with the commit metadata.
+            </p>
+            <ul class="explain-list">
+              <li>Checks out the exact commit hash</li>
+              <li>Reads workflow rules from <code>.github/workflows</code></li>
+              <li>Prevents unreviewed code from reaching main</li>
+            </ul>
+          </article>
+
+          <article class="explain-card">
+            <div class="explain-top">
+              <span class="explain-step">02 · Build</span>
+            </div>
+            <h3>Dependency &amp; Asset Compilation</h3>
+            <p>
+              The runner installs locked dependencies, verifies required project files, and bundles stylesheets, scripts, or application binaries.
+            </p>
+            <ul class="explain-list">
+              <li>Restores cached packages for speed</li>
+              <li>Validates syntax and file integrity</li>
+              <li>Produces clean build artifacts</li>
+            </ul>
+          </article>
+
+          <article class="explain-card">
+            <div class="explain-top">
+              <span class="explain-step">03 · Automated Testing</span>
+            </div>
+            <h3>Continuous Quality Gates</h3>
+            <p>
+              Automated test suites execute against the fresh build to ensure new changes do not break existing functionality or coding standards.
+            </p>
+            <ul class="explain-list">
+              <li>Runs unit and integration test suites</li>
+              <li>Checks linting and formatting rules</li>
+              <li>Blocks broken builds before packaging</li>
+            </ul>
+          </article>
+
+          <article class="explain-card">
+            <div class="explain-top">
+              <span class="explain-step">04 · Docker Build</span>
+            </div>
+            <h3>Container Image Packaging</h3>
+            <p>
+              The verified application is packaged with its runtime and configuration into a portable Docker image tagged with the commit SHA.
+            </p>
+            <ul class="explain-list">
+              <li>Eliminates "works on my machine" drift</li>
+              <li>Tags images for easy version rollback</li>
+              <li>Pushes image to container registry</li>
+            </ul>
+          </article>
+
+          <article class="explain-card">
+            <div class="explain-top">
+              <span class="explain-step">05 · Deployment</span>
+            </div>
+            <h3>Automated Release &amp; Health Check</h3>
+            <p>
+              Once all previous stages succeed on the release branch, the hosting environment pulls the new build and switches traffic cleanly.
+            </p>
+            <ul class="explain-list">
+              <li>Zero-downtime rollout to production</li>
+              <li>Runs post-deploy endpoint health checks</li>
+              <li>Records deployment status for the team</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CI/CD Workflow -->
+    <section class="section" aria-labelledby="workflow-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="workflow-heading">End-to-End CI/CD Workflow</h2>
+            <p class="section-desc">
+              How code moves from a developer's workstation to live production users in one continuous loop.
+            </p>
+          </div>
+        </div>
+
+        <div class="workflow-card">
+          <div class="workflow-chain" role="list" aria-label="CI/CD Workflow Steps">
+            <div class="wf-node" role="listitem">
+              <div class="wf-role">Step 1</div>
+              <div class="wf-name">Developer</div>
+              <div class="wf-sub">Writes &amp; commits code</div>
+            </div>
+            <span class="wf-arrow" aria-hidden="true">→</span>
+
+            <div class="wf-node" role="listitem">
+              <div class="wf-role">Step 2</div>
+              <div class="wf-name">GitHub</div>
+              <div class="wf-sub">Hosts repo &amp; PRs</div>
+            </div>
+            <span class="wf-arrow" aria-hidden="true">→</span>
+
+            <div class="wf-node" role="listitem">
+              <div class="wf-role">Step 3</div>
+              <div class="wf-name">GitHub Actions</div>
+              <div class="wf-sub">Triggers workflow</div>
+            </div>
+            <span class="wf-arrow" aria-hidden="true">→</span>
+
+            <div class="wf-node" role="listitem">
+              <div class="wf-role">Step 4</div>
+              <div class="wf-name">Tests</div>
+              <div class="wf-sub">Validates quality</div>
+            </div>
+            <span class="wf-arrow" aria-hidden="true">→</span>
+
+            <div class="wf-node" role="listitem">
+              <div class="wf-role">Step 5</div>
+              <div class="wf-name">Build</div>
+              <div class="wf-sub">Packages artifact</div>
+            </div>
+            <span class="wf-arrow" aria-hidden="true">→</span>
+
+            <div class="wf-node" role="listitem">
+              <div class="wf-role">Step 6</div>
+              <div class="wf-name">Deployment</div>
+              <div class="wf-sub">Ships to hosting</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technology Cards -->
+    <section class="section" aria-labelledby="tech-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="tech-heading">Core Pipeline Technologies</h2>
+            <p class="section-desc">
+              The five foundational tools that power version control, automation, containerization, and delivery in DevOpsFlow.
+            </p>
+          </div>
+        </div>
+
+        <div class="tech-grid">
+          <article class="tech-card">
+            <div class="tech-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="18" cy="18" r="3"></circle>
+                <circle cx="6" cy="6" r="3"></circle>
+                <path d="M13 6h3a2 2 0 0 1 2 2v7"></path>
+                <line x1="6" y1="9" x2="6" y2="21"></line>
+              </svg>
+            </div>
+            <div>
+              <div class="tech-tag">Version Control</div>
+              <h3>Git</h3>
+            </div>
+            <p>Tracks every line change locally, enables parallel feature branching, and provides immutable commit history.</p>
+          </article>
+
+          <article class="tech-card">
+            <div class="tech-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="tech-tag">Remote Collaboration</div>
+              <h3>GitHub</h3>
+            </div>
+            <p>Centralizes the shared repository, pull request code reviews, branch protection rules, and commit triggers.</p>
+          </article>
+
+          <article class="tech-card">
+            <div class="tech-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </div>
+            <div>
+              <div class="tech-tag">Workflow Automation</div>
+              <h3>GitHub Actions</h3>
+            </div>
+            <p>Runs event-driven YAML workflows on managed Linux runners to build, test, and package code automatically.</p>
+          </article>
+
+          <article class="tech-card">
+            <div class="tech-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+              </svg>
+            </div>
+            <div>
+              <div class="tech-tag">Containerization</div>
+              <h3>Docker</h3>
+            </div>
+            <p>Bundles application code and dependencies into consistent, portable container images across environments.</p>
+          </article>
+
+          <article class="tech-card">
+            <div class="tech-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                <line x1="6" y1="18" x2="6.01" y2="18"></line>
+              </svg>
+            </div>
+            <div>
+              <div class="tech-tag">Cloud Delivery</div>
+              <h3>Hosting</h3>
+            </div>
+            <p>Serves the built portal and containers over HTTPS with automated rollouts, caching, and health monitoring.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Demonstration Log -->
+    <section class="section" id="demo-log" aria-labelledby="demo-log-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="demo-log-heading">Demonstration Execution Log</h2>
+            <p class="section-desc">
+              Sample pipeline runs illustrating how workflow stages, durations, and failure gates appear during execution.
+            </p>
+          </div>
+        </div>
+
+        <div class="demo-banner" role="note">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <div>
+            <strong>Illustrative Records Only:</strong> The workflow executions and terminal logs below are static demonstration examples created to illustrate CI/CD behavior. They are not live GitHub Actions API results.
+          </div>
+        </div>
+
+        <div class="log-layout">
+          <div class="log-table-card">
+            <div class="card-bar">
+              <span>Sample Workflow Executions</span>
+              <span class="card-bar-tag">ILLUSTRATIVE DATA</span>
+            </div>
+            <div class="run-list" id="runList">
+              <button type="button" class="run-row active" data-run="0">
+                <span class="run-id">#1042</span>
+                <div>
+                  <div class="run-title">Deploy updated CI/CD pipeline visualization</div>
+                  <div class="run-meta">main · commit 8f3a19c · 1m 33s</div>
+                </div>
+                <span class="run-status success">Success</span>
+              </button>
+
+              <button type="button" class="run-row" data-run="1">
+                <span class="run-id">#1041</span>
+                <div>
+                  <div class="run-title">Add deployment environment health badges</div>
+                  <div class="run-meta">feat/deployments · commit 4c92e1b · 48s</div>
+                </div>
+                <span class="run-status failed">Failed (Tests)</span>
+              </button>
+
+              <button type="button" class="run-row" data-run="2">
+                <span class="run-id">#1040</span>
+                <div>
+                  <div class="run-title">Initialize DevOpsFlow portal structure</div>
+                  <div class="run-meta">main · commit bccd31f · 1m 12s</div>
+                </div>
+                <span class="run-status success">Success</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="console-card">
+            <div class="card-bar">
+              <span id="consoleTitle">Console Output — Run #1042 (Illustrative)</span>
+              <span class="card-bar-tag">DEMO LOG</span>
+            </div>
+            <pre class="console-body" id="consoleBody"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>DevOpsFlow · Automated CI/CD Deployment Portal</span>
+      <span>Member 3 Module · CI/CD Pipeline Architecture</span>
+    </div>
+  </footer>
+
   <script src="js/script.js"></script>
+  <script>
+    (function () {
+      const stages = [
+        {
+          label: "STAGE 01 · SOURCE CODE",
+          title: "Repository Checkout & Trigger",
+          text: "When a developer pushes to main or opens a pull request on GitHub, GitHub Actions spins up an isolated runner and clones the exact commit SHA so every downstream step runs against reproducible source code.",
+          trigger: "push / pull_request",
+          command: "actions/checkout@v4",
+          output: "Verified commit workspace",
+          policy: "Abort pipeline immediately"
+        },
+        {
+          label: "STAGE 02 · BUILD",
+          title: "Dependency Resolution & Build",
+          text: "The CI runner restores cached dependencies, validates required HTML/CSS/JS entry points, and compiles production-ready assets with deterministic configuration.",
+          trigger: "Stage 01 success",
+          command: "verify-files & asset bundle",
+          output: "dist/ production bundle",
+          policy: "Fail on missing or invalid build"
+        },
+        {
+          label: "STAGE 03 · AUTOMATED TESTING",
+          title: "Unit, Integration & Lint Checks",
+          text: "Automated test suites verify layout structure, link integrity, and application logic. Any failing assertion stops the pipeline before a container image is created.",
+          trigger: "Stage 02 success",
+          command: "ci-test-suite --strict",
+          output: "Test & coverage report",
+          policy: "Block release on test failure"
+        },
+        {
+          label: "STAGE 04 · DOCKER BUILD",
+          title: "Immutable Container Packaging",
+          text: "Docker builds a lightweight image from the verified build artifacts, tags it with the commit SHA, and ensures identical runtime behavior between staging and production.",
+          trigger: "Stage 03 success",
+          command: "docker build -t devopsflow:sha .",
+          output: "OCI container image",
+          policy: "Quarantine unverified images"
+        },
+        {
+          label: "STAGE 05 · DEPLOYMENT",
+          title: "Production Rollout & Health Verification",
+          text: "The hosting platform deploys the verified bundle or container image, routes traffic to the healthy instance, and confirms HTTP 200 readiness.",
+          trigger: "main branch & Stage 04 pass",
+          command: "deploy --env production",
+          output: "Live URL & health check 200",
+          policy: "Auto-rollback on failed probe"
+        }
+      ];
+
+      const demoLogs = [
+        {
+          title: "Console Output — Run #1042 (Illustrative)",
+          lines: [
+            '<span class="log-dim">[illustrative]</span> <span class="log-info">Runner:</span> ubuntu-latest | Commit: 8f3a19c (main)',
+            '<span class="log-ok">✓ [01 Source Code]</span> Checked out repository at 8f3a19c (4s)',
+            '<span class="log-ok">✓ [02 Build]</span> Verified 7 required files &amp; compiled assets (18s)',
+            '<span class="log-ok">✓ [03 Automated Testing]</span> 24/24 checks passed, 0 lint errors (26s)',
+            '<span class="log-ok">✓ [04 Docker Build]</span> Built image devopsflow:8f3a19c (31s)',
+            '<span class="log-ok">✓ [05 Deployment]</span> Rolled out to production hosting · HTTP 200 OK (14s)',
+            '<span class="log-info">Pipeline completed:</span> Illustrative status = SUCCESS (1m 33s)'
+          ]
+        },
+        {
+          title: "Console Output — Run #1041 (Illustrative)",
+          lines: [
+            '<span class="log-dim">[illustrative]</span> <span class="log-info">Runner:</span> ubuntu-latest | Commit: 4c92e1b (feat/deployments)',
+            '<span class="log-ok">✓ [01 Source Code]</span> Checked out repository at 4c92e1b (4s)',
+            '<span class="log-ok">✓ [02 Build]</span> Verified project structure &amp; assets (17s)',
+            '<span class="log-err">✕ [03 Automated Testing]</span> Assertion failed: status badge contrast check (27s)',
+            '<span class="log-warn">• [04 Docker Build]</span> Skipped due to upstream test failure',
+            '<span class="log-warn">• [05 Deployment]</span> Blocked — main branch protected',
+            '<span class="log-err">Pipeline halted:</span> Illustrative status = FAILED AT TESTING (48s)'
+          ]
+        },
+        {
+          title: "Console Output — Run #1040 (Illustrative)",
+          lines: [
+            '<span class="log-dim">[illustrative]</span> <span class="log-info">Runner:</span> ubuntu-latest | Commit: bccd31f (main)',
+            '<span class="log-ok">✓ [01 Source Code]</span> Checked out initial repository scaffold (3s)',
+            '<span class="log-ok">✓ [02 Build]</span> All required HTML, CSS, and JS files present (15s)',
+            '<span class="log-ok">✓ [03 Automated Testing]</span> Baseline structure checks passed (21s)',
+            '<span class="log-ok">✓ [04 Docker Build]</span> Built image devopsflow:bccd31f (22s)',
+            '<span class="log-ok">✓ [05 Deployment]</span> Deployed baseline portal · HTTP 200 OK (11s)',
+            '<span class="log-info">Pipeline completed:</span> Illustrative status = SUCCESS (1m 12s)'
+          ]
+        }
+      ];
+
+      const stageNodes = Array.from(document.querySelectorAll(".stage-node"));
+      const inspectorLabel = document.getElementById("inspectorLabel");
+      const inspectorTitle = document.getElementById("inspectorTitle");
+      const inspectorText = document.getElementById("inspectorText");
+      const inspectorTrigger = document.getElementById("inspectorTrigger");
+      const inspectorCommand = document.getElementById("inspectorCommand");
+      const inspectorOutput = document.getElementById("inspectorOutput");
+      const inspectorPolicy = document.getElementById("inspectorPolicy");
+
+      function selectStage(index) {
+        const data = stages[index];
+        if (!data) return;
+        stageNodes.forEach((node, idx) => {
+          node.classList.toggle("selected", idx === index);
+        });
+        inspectorLabel.textContent = data.label;
+        inspectorTitle.textContent = data.title;
+        inspectorText.textContent = data.text;
+        inspectorTrigger.textContent = data.trigger;
+        inspectorCommand.textContent = data.command;
+        inspectorOutput.textContent = data.output;
+        inspectorPolicy.textContent = data.policy;
+      }
+
+      stageNodes.forEach((node, index) => {
+        node.addEventListener("click", () => selectStage(index));
+      });
+
+      // Illustrative Pipeline Simulation
+      const simulateBtn = document.getElementById("simulateBtn");
+      const simStatusText = document.getElementById("simStatusText");
+      let isSimulating = false;
+
+      function setNodeBadge(node, state, text) {
+        const badge = node.querySelector(".status-badge");
+        badge.className = "status-badge" + (state ? " " + state : "");
+        badge.innerHTML = '<span class="status-dot"></span>' + text;
+      }
+
+      simulateBtn.addEventListener("click", () => {
+        if (isSimulating) return;
+        isSimulating = true;
+        simulateBtn.disabled = true;
+        simStatusText.textContent = "Running illustrative pipeline simulation...";
+
+        stageNodes.forEach((node) => {
+          node.classList.remove("running");
+          setNodeBadge(node, "status-queued", "Queued");
+        });
+
+        let step = 0;
+        function advance() {
+          if (step > 0) {
+            stageNodes[step - 1].classList.remove("running");
+            setNodeBadge(stageNodes[step - 1], "", "Passed");
+          }
+          if (step < stageNodes.length) {
+            const current = stageNodes[step];
+            current.classList.add("running");
+            setNodeBadge(current, "status-running", "Running");
+            selectStage(step);
+            step += 1;
+            setTimeout(advance, 850);
+          } else {
+            isSimulating = false;
+            simulateBtn.disabled = false;
+            simStatusText.textContent = "Illustrative simulation complete — all 5 stages passed";
+          }
+        }
+        advance();
+      });
+
+      // Demonstration Log Selector
+      const runRows = Array.from(document.querySelectorAll(".run-row"));
+      const consoleTitle = document.getElementById("consoleTitle");
+      const consoleBody = document.getElementById("consoleBody");
+
+      function selectRun(index) {
+        const entry = demoLogs[index];
+        if (!entry) return;
+        runRows.forEach((row, idx) => {
+          row.classList.toggle("active", idx === index);
+        });
+        consoleTitle.textContent = entry.title;
+        consoleBody.innerHTML = entry.lines.join("\n");
+      }
+
+      runRows.forEach((row, idx) => {
+        row.addEventListener("click", () => selectRun(idx));
+      });
+      selectRun(0);
+
+      // Mobile Navigation Toggle
+      const navToggle = document.getElementById("navToggle");
+      const navLinks = document.getElementById("navLinks");
+      if (navToggle && navLinks) {
+        navToggle.addEventListener("click", () => {
+          const isOpen = navLinks.classList.toggle("open");
+          navToggle.setAttribute("aria-expanded", String(isOpen));
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
