@@ -187,7 +187,7 @@
        PAGE HEADER
        ======================== */
     .page-hero {
-      padding: 3.5rem 0 2.5rem;
+      padding: 3.25rem 0 2.25rem;
       position: relative;
     }
 
@@ -266,15 +266,43 @@
       transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       transform: translateY(-1px);
       filter: brightness(1.08);
       box-shadow: 0 12px 30px -6px rgba(59, 130, 246, 0.6);
     }
 
     .btn-primary:disabled {
-      opacity: 0.65;
-      cursor: wait;
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-danger {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.15rem;
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #FECDD3;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.42);
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: rgba(244, 63, 94, 0.22);
+      border-color: rgba(244, 63, 94, 0.68);
+    }
+
+    .btn-danger:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
       transform: none;
     }
 
@@ -294,16 +322,21 @@
       transition: border-color 0.2s ease, background-color 0.2s ease;
     }
 
-    .btn-secondary:hover {
+    .btn-secondary:hover:not(:disabled) {
       border-color: rgba(139, 92, 246, 0.45);
       background: var(--bg-surface-elevated);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     /* ========================
        SECTION COMMONS
        ======================== */
     .section {
-      padding: 2.5rem 0;
+      padding: 2.35rem 0;
     }
 
     .section-header {
@@ -312,7 +345,7 @@
       align-items: flex-end;
       justify-content: space-between;
       gap: 1rem;
-      margin-bottom: 1.75rem;
+      margin-bottom: 1.6rem;
     }
 
     .section-title {
@@ -326,7 +359,7 @@
     .section-desc {
       font-size: 0.95rem;
       color: var(--text-secondary);
-      max-width: 660px;
+      max-width: 680px;
     }
 
     /* ========================
@@ -361,7 +394,7 @@
       justify-content: space-between;
       gap: 1rem;
       padding-bottom: 1.25rem;
-      margin-bottom: 1.75rem;
+      margin-bottom: 1.65rem;
       border-bottom: 1px solid var(--border-subtle);
     }
 
@@ -390,9 +423,17 @@
       font-weight: 600;
     }
 
-    .sim-note {
-      font-size: 0.78rem;
-      color: var(--text-muted);
+    .sim-disclaimer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #FDE68A;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.32);
     }
 
     /* Connected 5-Stage Track */
@@ -420,24 +461,45 @@
       display: flex;
       flex-direction: column;
       gap: 0.8rem;
-      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, opacity 0.25s ease;
     }
 
     .stage-node:hover {
       transform: translateY(-4px);
-      border-color: rgba(139, 92, 246, 0.5);
+      border-color: rgba(139, 92, 246, 0.55);
       background: #151E31;
     }
 
     .stage-node.selected {
-      border-color: var(--accent-purple);
-      background: linear-gradient(180deg, rgba(139, 92, 246, 0.16), rgba(17, 24, 39, 0.95));
-      box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.35), 0 16px 35px -12px rgba(139, 92, 246, 0.45);
+      box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.45), 0 16px 35px -12px rgba(139, 92, 246, 0.45);
     }
 
-    .stage-node.running {
+    /* Stage Visual States */
+    .stage-node[data-state="pending"] {
+      border-color: rgba(148, 163, 184, 0.18);
+    }
+
+    .stage-node[data-state="running"] {
       border-color: var(--accent-blue);
-      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.45), 0 0 30px -6px rgba(59, 130, 246, 0.6);
+      background: linear-gradient(180deg, rgba(59, 130, 246, 0.18), rgba(17, 24, 39, 0.95));
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.45), 0 0 32px -6px rgba(59, 130, 246, 0.65);
+    }
+
+    .stage-node[data-state="success"] {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.12), rgba(17, 24, 39, 0.94));
+    }
+
+    .stage-node[data-state="failed"] {
+      border-color: rgba(244, 63, 94, 0.72);
+      background: linear-gradient(180deg, rgba(244, 63, 94, 0.18), rgba(17, 24, 39, 0.96));
+      box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.45), 0 0 32px -8px rgba(244, 63, 94, 0.6);
+    }
+
+    .stage-node[data-state="halted"] {
+      opacity: 0.62;
+      border-color: rgba(148, 163, 184, 0.16);
+      border-style: dashed;
     }
 
     .stage-head {
@@ -467,6 +529,19 @@
       background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(59, 130, 246, 0.18));
       border: 1px solid rgba(139, 92, 246, 0.32);
       color: #E2E8F0;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .stage-node[data-state="success"] .stage-icon {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6EE7B7;
+    }
+
+    .stage-node[data-state="failed"] .stage-icon {
+      background: rgba(244, 63, 94, 0.2);
+      border-color: rgba(244, 63, 94, 0.5);
+      color: #FDA4AF;
     }
 
     .stage-title {
@@ -498,7 +573,7 @@
       align-items: center;
       gap: 0.4rem;
       font-weight: 600;
-      padding: 0.2rem 0.55rem;
+      padding: 0.22rem 0.58rem;
       border-radius: 999px;
       background: rgba(16, 185, 129, 0.12);
       border: 1px solid rgba(16, 185, 129, 0.32);
@@ -506,15 +581,27 @@
     }
 
     .status-badge.status-running {
-      background: rgba(59, 130, 246, 0.15);
-      border-color: rgba(59, 130, 246, 0.4);
+      background: rgba(59, 130, 246, 0.18);
+      border-color: rgba(59, 130, 246, 0.48);
       color: #93C5FD;
     }
 
-    .status-badge.status-queued {
+    .status-badge.status-pending {
       background: rgba(148, 163, 184, 0.12);
       border-color: rgba(148, 163, 184, 0.28);
       color: #CBD5E1;
+    }
+
+    .status-badge.status-failed {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.48);
+      color: #FDA4AF;
+    }
+
+    .status-badge.status-halted {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.34);
+      color: #FCD34D;
     }
 
     .status-dot {
@@ -526,12 +613,12 @@
     }
 
     .status-badge.status-running .status-dot {
-      animation: pulseDot 1s infinite ease-in-out;
+      animation: pulseDot 0.9s infinite ease-in-out;
     }
 
     @keyframes pulseDot {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.75); }
+      50% { opacity: 0.35; transform: scale(0.7); }
     }
 
     .stage-time {
@@ -551,10 +638,19 @@
     .connector-line {
       width: 100%;
       height: 3px;
-      background: linear-gradient(90deg, rgba(139, 92, 246, 0.7), rgba(59, 130, 246, 0.85));
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.45), rgba(59, 130, 246, 0.55));
       position: relative;
       border-radius: 999px;
       overflow: hidden;
+      transition: background 0.3s ease;
+    }
+
+    .stage-connector.is-complete .connector-line {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.85), rgba(59, 130, 246, 0.85));
+    }
+
+    .stage-connector.is-failed .connector-line {
+      background: linear-gradient(90deg, rgba(244, 63, 94, 0.75), rgba(148, 163, 184, 0.25));
     }
 
     .connector-line::after {
@@ -568,6 +664,11 @@
       animation: flowPulse 2.2s linear infinite;
     }
 
+    .stage-connector.is-failed .connector-line::after {
+      animation: none;
+      opacity: 0;
+    }
+
     .connector-arrow {
       position: absolute;
       width: 22px;
@@ -579,6 +680,17 @@
       place-items: center;
       color: #93C5FD;
       box-shadow: 0 0 12px rgba(59, 130, 246, 0.35);
+      transition: border-color 0.25s ease, color 0.25s ease;
+    }
+
+    .stage-connector.is-complete .connector-arrow {
+      border-color: rgba(16, 185, 129, 0.7);
+      color: #6EE7B7;
+    }
+
+    .stage-connector.is-failed .connector-arrow {
+      border-color: rgba(244, 63, 94, 0.65);
+      color: #FDA4AF;
     }
 
     @keyframes flowPulse {
@@ -586,7 +698,6 @@
       100% { left: 120%; }
     }
 
-    /* Responsive Vertical Pipeline */
     @media (max-width: 1024px) {
       .pipeline-track {
         flex-direction: column;
@@ -601,7 +712,7 @@
       .connector-line {
         width: 3px;
         height: 100%;
-        background: linear-gradient(180deg, rgba(139, 92, 246, 0.7), rgba(59, 130, 246, 0.85));
+        background: linear-gradient(180deg, rgba(139, 92, 246, 0.6), rgba(59, 130, 246, 0.75));
       }
 
       .connector-line::after {
@@ -623,11 +734,163 @@
       100% { top: 120%; }
     }
 
+    /* ========================
+       PIPELINE EXECUTION DETAILS PANEL
+       ======================== */
+    .exec-panel {
+      position: relative;
+      z-index: 1;
+      margin-top: 1.5rem;
+      background: rgba(8, 11, 20, 0.78);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 1.35rem 1.45rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .exec-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .exec-heading {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .exec-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(139, 92, 246, 0.32);
+      color: #C4B5FD;
+    }
+
+    .exec-progress-wrap {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+
+    .exec-progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-purple), var(--accent-blue), var(--accent-emerald));
+      transition: width 0.35s ease, background 0.3s ease;
+    }
+
+    .exec-progress-bar.is-failed {
+      background: linear-gradient(90deg, var(--accent-purple), var(--accent-rose));
+    }
+
+    .exec-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+
+    @media (max-width: 920px) {
+      .exec-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .exec-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .exec-stat {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+    }
+
+    .exec-stat-label {
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .exec-stat-value {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .exec-stat-value.is-success { color: #6EE7B7; }
+    .exec-stat-value.is-running { color: #93C5FD; }
+    .exec-stat-value.is-failed { color: #FDA4AF; }
+
+    /* Error Demonstration Alert */
+    .failure-alert {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 1rem 1.15rem;
+      border-radius: 12px;
+      background: rgba(244, 63, 94, 0.1);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #FECDD3;
+    }
+
+    .failure-alert.visible {
+      display: flex;
+    }
+
+    .failure-alert-body {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      max-width: 760px;
+    }
+
+    .failure-alert-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #FFE4E6;
+      margin-bottom: 0.2rem;
+    }
+
+    .failure-alert-desc {
+      font-size: 0.84rem;
+      color: #FECDD3;
+      line-height: 1.5;
+    }
+
+    .failure-alert-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
     /* Interactive Stage Inspector */
     .stage-inspector {
       position: relative;
       z-index: 1;
-      margin-top: 1.5rem;
+      margin-top: 1.25rem;
       background: rgba(8, 11, 20, 0.72);
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
@@ -784,23 +1047,28 @@
     .workflow-chain {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: stretch;
       justify-content: space-between;
       gap: 0.65rem;
     }
 
     .wf-node {
-      flex: 1 1 135px;
+      flex: 1 1 145px;
       background: rgba(8, 11, 20, 0.68);
       border: 1px solid var(--border-subtle);
       border-radius: 12px;
-      padding: 1rem 0.9rem;
+      padding: 1.05rem 0.9rem;
       text-align: center;
-      transition: border-color 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 0.3rem;
+      transition: border-color 0.2s ease, transform 0.2s ease;
     }
 
     .wf-node:hover {
-      border-color: rgba(59, 130, 246, 0.48);
+      border-color: rgba(59, 130, 246, 0.5);
+      transform: translateY(-2px);
     }
 
     .wf-role {
@@ -809,19 +1077,18 @@
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: #C4B5FD;
-      margin-bottom: 0.3rem;
     }
 
     .wf-name {
       font-size: 0.98rem;
       font-weight: 700;
       color: var(--text-primary);
-      margin-bottom: 0.2rem;
     }
 
     .wf-sub {
       font-size: 0.78rem;
-      color: var(--text-muted);
+      line-height: 1.45;
+      color: var(--text-secondary);
     }
 
     .wf-arrow {
@@ -829,10 +1096,12 @@
       font-size: 1.25rem;
       font-weight: 700;
       flex: 0 0 auto;
-      padding: 0 0.15rem;
+      display: flex;
+      align-items: center;
+      padding: 0 0.1rem;
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 780px) {
       .wf-arrow {
         display: none;
       }
@@ -1113,13 +1382,21 @@
             </p>
           </div>
           <div class="hero-actions">
-            <button type="button" class="btn-primary" id="simulateBtn">
+            <button type="button" class="btn-primary" id="runPipelineBtn">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polygon points="5 3 19 12 5 21 5 3"></polygon>
               </svg>
-              Simulate Pipeline Run
+              Run Pipeline
             </button>
-            <a href="#demo-log" class="btn-secondary">View Sample Logs</a>
+            <button type="button" class="btn-danger" id="simulateFailureBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="15" y1="9" x2="9" y2="15"></line>
+                <line x1="9" y1="9" x2="15" y2="15"></line>
+              </svg>
+              Simulate Failure
+            </button>
+            <button type="button" class="btn-secondary" id="resetPipelineBtn">Reset</button>
           </div>
         </div>
       </div>
@@ -1132,7 +1409,7 @@
           <div>
             <h2 class="section-title" id="pipeline-viz-heading">Interactive 5-Stage Pipeline</h2>
             <p class="section-desc">
-              Select any stage node below to inspect its inputs, automated checks, and artifacts, or run an illustrative step-by-step animation.
+              Use <strong>Run Pipeline</strong> or <strong>Simulate Failure</strong> to watch stage transitions in real time, or click any stage to inspect its configuration.
             </p>
           </div>
         </div>
@@ -1144,12 +1421,19 @@
               <span class="meta-pill">Branch: <strong>main</strong></span>
               <span class="meta-pill">Runner: <strong>ubuntu-latest</strong></span>
             </div>
-            <span class="sim-note" id="simStatusText">Interactive blueprint — click a stage to inspect</span>
+            <span class="sim-disclaimer-pill">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+              Local Simulation Only (Does not trigger live GitHub Actions)
+            </span>
           </div>
 
           <div class="pipeline-track" id="pipelineTrack">
             <!-- Stage 1: Source Code -->
-            <button type="button" class="stage-node selected" data-stage="0">
+            <button type="button" class="stage-node selected" data-stage="0" data-state="pending">
               <div class="stage-head">
                 <span class="stage-icon" aria-hidden="true">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1164,12 +1448,12 @@
               <div class="stage-title">Source Code</div>
               <p class="stage-desc">Git push or pull request triggers the workflow and checks out the latest repository commit.</p>
               <div class="stage-footer">
-                <span class="status-badge"><span class="status-dot"></span>Passed</span>
+                <span class="status-badge status-pending"><span class="status-dot"></span>Pending</span>
                 <span class="stage-time">4s</span>
               </div>
             </button>
 
-            <div class="stage-connector" aria-hidden="true">
+            <div class="stage-connector" data-connector="0" aria-hidden="true">
               <div class="connector-line"></div>
               <div class="connector-arrow">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -1179,7 +1463,7 @@
             </div>
 
             <!-- Stage 2: Build -->
-            <button type="button" class="stage-node" data-stage="1">
+            <button type="button" class="stage-node" data-stage="1" data-state="pending">
               <div class="stage-head">
                 <span class="stage-icon" aria-hidden="true">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1191,12 +1475,12 @@
               <div class="stage-title">Build</div>
               <p class="stage-desc">Installs dependencies, validates structure, and compiles assets into a clean build output.</p>
               <div class="stage-footer">
-                <span class="status-badge"><span class="status-dot"></span>Passed</span>
+                <span class="status-badge status-pending"><span class="status-dot"></span>Pending</span>
                 <span class="stage-time">18s</span>
               </div>
             </button>
 
-            <div class="stage-connector" aria-hidden="true">
+            <div class="stage-connector" data-connector="1" aria-hidden="true">
               <div class="connector-line"></div>
               <div class="connector-arrow">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -1206,7 +1490,7 @@
             </div>
 
             <!-- Stage 3: Automated Testing -->
-            <button type="button" class="stage-node" data-stage="2">
+            <button type="button" class="stage-node" data-stage="2" data-state="pending">
               <div class="stage-head">
                 <span class="stage-icon" aria-hidden="true">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1219,12 +1503,12 @@
               <div class="stage-title">Automated Testing</div>
               <p class="stage-desc">Executes unit, integration, and lint checks to catch regressions before packaging.</p>
               <div class="stage-footer">
-                <span class="status-badge"><span class="status-dot"></span>Passed</span>
+                <span class="status-badge status-pending"><span class="status-dot"></span>Pending</span>
                 <span class="stage-time">26s</span>
               </div>
             </button>
 
-            <div class="stage-connector" aria-hidden="true">
+            <div class="stage-connector" data-connector="2" aria-hidden="true">
               <div class="connector-line"></div>
               <div class="connector-arrow">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -1234,7 +1518,7 @@
             </div>
 
             <!-- Stage 4: Docker Build -->
-            <button type="button" class="stage-node" data-stage="3">
+            <button type="button" class="stage-node" data-stage="3" data-state="pending">
               <div class="stage-head">
                 <span class="stage-icon" aria-hidden="true">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1248,12 +1532,12 @@
               <div class="stage-title">Docker Build</div>
               <p class="stage-desc">Packages the verified app and runtime into an immutable, versioned container image.</p>
               <div class="stage-footer">
-                <span class="status-badge"><span class="status-dot"></span>Passed</span>
+                <span class="status-badge status-pending"><span class="status-dot"></span>Pending</span>
                 <span class="stage-time">31s</span>
               </div>
             </button>
 
-            <div class="stage-connector" aria-hidden="true">
+            <div class="stage-connector" data-connector="3" aria-hidden="true">
               <div class="connector-line"></div>
               <div class="connector-arrow">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -1263,7 +1547,7 @@
             </div>
 
             <!-- Stage 5: Deployment -->
-            <button type="button" class="stage-node" data-stage="4">
+            <button type="button" class="stage-node" data-stage="4" data-state="pending">
               <div class="stage-head">
                 <span class="stage-icon" aria-hidden="true">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1278,10 +1562,69 @@
               <div class="stage-title">Deployment</div>
               <p class="stage-desc">Rolls out the container or static bundle to hosting and verifies live health checks.</p>
               <div class="stage-footer">
-                <span class="status-badge"><span class="status-dot"></span>Passed</span>
+                <span class="status-badge status-pending"><span class="status-dot"></span>Pending</span>
                 <span class="stage-time">14s</span>
               </div>
             </button>
+          </div>
+
+          <!-- Pipeline Execution Details Panel -->
+          <div class="exec-panel" id="execPanel" aria-live="polite">
+            <div class="exec-header">
+              <div class="exec-heading">
+                <span>Pipeline Execution Details</span>
+                <span class="exec-tag">SIMULATED RUNNER</span>
+              </div>
+              <span class="sim-note" id="simSummaryNote">Ready — click Run Pipeline or Simulate Failure to begin local simulation</span>
+            </div>
+
+            <div class="exec-progress-wrap" aria-hidden="true">
+              <div class="exec-progress-bar" id="execProgressBar"></div>
+            </div>
+
+            <div class="exec-grid">
+              <div class="exec-stat">
+                <div class="exec-stat-label">Current Stage</div>
+                <div class="exec-stat-value" id="execCurrentStage">Idle (Ready)</div>
+              </div>
+              <div class="exec-stat">
+                <div class="exec-stat-label">Execution Status</div>
+                <div class="exec-stat-value" id="execStatus">Pending</div>
+              </div>
+              <div class="exec-stat">
+                <div class="exec-stat-label">Completed Stages</div>
+                <div class="exec-stat-value" id="execCompleted">0</div>
+              </div>
+              <div class="exec-stat">
+                <div class="exec-stat-label">Total Stages</div>
+                <div class="exec-stat-value" id="execTotal">5</div>
+              </div>
+              <div class="exec-stat">
+                <div class="exec-stat-label">Execution Result</div>
+                <div class="exec-stat-value" id="execResult">Not Started</div>
+              </div>
+            </div>
+
+            <!-- Failure Demonstration Alert -->
+            <div class="failure-alert" id="failureAlert" role="alert">
+              <div class="failure-alert-body">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12"></line>
+                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <div>
+                  <div class="failure-alert-title">Pipeline Halted at Stage 03: Automated Testing Failed</div>
+                  <div class="failure-alert-desc">
+                    Simulated unit test assertion failed (<code>expected HTTP 200, received 500</code>). Subsequent stages (Docker Build &amp; Deployment) were automatically stopped to protect production.
+                  </div>
+                </div>
+              </div>
+              <div class="failure-alert-actions">
+                <button type="button" class="btn-primary" id="retryPipelineBtn">Retry Pipeline</button>
+                <button type="button" class="btn-secondary" id="alertResetBtn">Reset</button>
+              </div>
+            </div>
           </div>
 
           <!-- Stage Inspector -->
@@ -1407,14 +1750,14 @@
       </div>
     </section>
 
-    <!-- CI/CD Workflow -->
+    <!-- Workflow Explanation -->
     <section class="section" aria-labelledby="workflow-heading">
       <div class="container">
         <div class="section-header">
           <div>
             <h2 class="section-title" id="workflow-heading">End-to-End CI/CD Workflow</h2>
             <p class="section-desc">
-              How code moves from a developer's workstation to live production users in one continuous loop.
+              How Developer, GitHub, GitHub Actions, Automated Tests, Docker, and Hosting work together to ship code safely.
             </p>
           </div>
         </div>
@@ -1424,42 +1767,42 @@
             <div class="wf-node" role="listitem">
               <div class="wf-role">Step 1</div>
               <div class="wf-name">Developer</div>
-              <div class="wf-sub">Writes &amp; commits code</div>
+              <div class="wf-sub">Writes features locally, commits changes with Git, and pushes to a remote branch.</div>
             </div>
             <span class="wf-arrow" aria-hidden="true">→</span>
 
             <div class="wf-node" role="listitem">
               <div class="wf-role">Step 2</div>
               <div class="wf-name">GitHub</div>
-              <div class="wf-sub">Hosts repo &amp; PRs</div>
+              <div class="wf-sub">Hosts the shared repository, manages pull requests, and emits push/PR webhook events.</div>
             </div>
             <span class="wf-arrow" aria-hidden="true">→</span>
 
             <div class="wf-node" role="listitem">
               <div class="wf-role">Step 3</div>
               <div class="wf-name">GitHub Actions</div>
-              <div class="wf-sub">Triggers workflow</div>
+              <div class="wf-sub">Provisions a clean runner and executes the YAML workflow steps automatically.</div>
             </div>
             <span class="wf-arrow" aria-hidden="true">→</span>
 
             <div class="wf-node" role="listitem">
               <div class="wf-role">Step 4</div>
-              <div class="wf-name">Tests</div>
-              <div class="wf-sub">Validates quality</div>
+              <div class="wf-name">Automated Tests</div>
+              <div class="wf-sub">Runs unit, lint, and integration checks to block regressions before release.</div>
             </div>
             <span class="wf-arrow" aria-hidden="true">→</span>
 
             <div class="wf-node" role="listitem">
               <div class="wf-role">Step 5</div>
-              <div class="wf-name">Build</div>
-              <div class="wf-sub">Packages artifact</div>
+              <div class="wf-name">Docker</div>
+              <div class="wf-sub">Builds an immutable container image with consistent runtime dependencies.</div>
             </div>
             <span class="wf-arrow" aria-hidden="true">→</span>
 
             <div class="wf-node" role="listitem">
               <div class="wf-role">Step 6</div>
-              <div class="wf-name">Deployment</div>
-              <div class="wf-sub">Ships to hosting</div>
+              <div class="wf-name">Hosting</div>
+              <div class="wf-sub">Deploys the verified build over HTTPS and monitors live service health.</div>
             </div>
           </div>
         </div>
@@ -1638,6 +1981,7 @@
     (function () {
       const stages = [
         {
+          name: "Source Code",
           label: "STAGE 01 · SOURCE CODE",
           title: "Repository Checkout & Trigger",
           text: "When a developer pushes to main or opens a pull request on GitHub, GitHub Actions spins up an isolated runner and clones the exact commit SHA so every downstream step runs against reproducible source code.",
@@ -1647,6 +1991,7 @@
           policy: "Abort pipeline immediately"
         },
         {
+          name: "Build",
           label: "STAGE 02 · BUILD",
           title: "Dependency Resolution & Build",
           text: "The CI runner restores cached dependencies, validates required HTML/CSS/JS entry points, and compiles production-ready assets with deterministic configuration.",
@@ -1656,6 +2001,7 @@
           policy: "Fail on missing or invalid build"
         },
         {
+          name: "Automated Testing",
           label: "STAGE 03 · AUTOMATED TESTING",
           title: "Unit, Integration & Lint Checks",
           text: "Automated test suites verify layout structure, link integrity, and application logic. Any failing assertion stops the pipeline before a container image is created.",
@@ -1665,6 +2011,7 @@
           policy: "Block release on test failure"
         },
         {
+          name: "Docker Build",
           label: "STAGE 04 · DOCKER BUILD",
           title: "Immutable Container Packaging",
           text: "Docker builds a lightweight image from the verified build artifacts, tags it with the commit SHA, and ensures identical runtime behavior between staging and production.",
@@ -1674,6 +2021,7 @@
           policy: "Quarantine unverified images"
         },
         {
+          name: "Deployment",
           label: "STAGE 05 · DEPLOYMENT",
           title: "Production Rollout & Health Verification",
           text: "The hosting platform deploys the verified bundle or container image, routes traffic to the healthy instance, and confirms HTTP 200 readiness.",
@@ -1724,6 +2072,23 @@
       ];
 
       const stageNodes = Array.from(document.querySelectorAll(".stage-node"));
+      const connectors = Array.from(document.querySelectorAll(".stage-connector"));
+
+      const runPipelineBtn = document.getElementById("runPipelineBtn");
+      const simulateFailureBtn = document.getElementById("simulateFailureBtn");
+      const resetPipelineBtn = document.getElementById("resetPipelineBtn");
+      const retryPipelineBtn = document.getElementById("retryPipelineBtn");
+      const alertResetBtn = document.getElementById("alertResetBtn");
+
+      const execProgressBar = document.getElementById("execProgressBar");
+      const execCurrentStage = document.getElementById("execCurrentStage");
+      const execStatus = document.getElementById("execStatus");
+      const execCompleted = document.getElementById("execCompleted");
+      const execTotal = document.getElementById("execTotal");
+      const execResult = document.getElementById("execResult");
+      const simSummaryNote = document.getElementById("simSummaryNote");
+      const failureAlert = document.getElementById("failureAlert");
+
       const inspectorLabel = document.getElementById("inspectorLabel");
       const inspectorTitle = document.getElementById("inspectorTitle");
       const inspectorText = document.getElementById("inspectorText");
@@ -1731,6 +2096,16 @@
       const inspectorCommand = document.getElementById("inspectorCommand");
       const inspectorOutput = document.getElementById("inspectorOutput");
       const inspectorPolicy = document.getElementById("inspectorPolicy");
+
+      let activeTimers = [];
+      let isRunning = false;
+
+      execTotal.textContent = String(stages.length);
+
+      function clearSimulationTimers() {
+        activeTimers.forEach((id) => clearTimeout(id));
+        activeTimers = [];
+      }
 
       function selectStage(index) {
         const data = stages[index];
@@ -1747,53 +2122,128 @@
         inspectorPolicy.textContent = data.policy;
       }
 
+      function setNodeState(node, state, label) {
+        node.setAttribute("data-state", state);
+        const badge = node.querySelector(".status-badge");
+        badge.className = "status-badge status-" + state;
+        badge.innerHTML = '<span class="status-dot"></span>' + label;
+      }
+
+      function setExecText(el, text, toneClass) {
+        el.textContent = text;
+        el.className = "exec-stat-value" + (toneClass ? " " + toneClass : "");
+      }
+
+      function resetPipeline() {
+        clearSimulationTimers();
+        isRunning = false;
+        runPipelineBtn.disabled = false;
+        simulateFailureBtn.disabled = false;
+        resetPipelineBtn.disabled = false;
+
+        stageNodes.forEach((node) => setNodeState(node, "pending", "Pending"));
+        connectors.forEach((conn) => {
+          conn.classList.remove("is-complete", "is-failed");
+        });
+
+        execProgressBar.style.width = "0%";
+        execProgressBar.classList.remove("is-failed");
+        setExecText(execCurrentStage, "Idle (Ready)", "");
+        setExecText(execStatus, "Pending", "");
+        setExecText(execCompleted, "0", "");
+        setExecText(execResult, "Not Started", "");
+        simSummaryNote.textContent = "Ready — click Run Pipeline or Simulate Failure to begin local simulation";
+        failureAlert.classList.remove("visible");
+        selectStage(0);
+      }
+
+      function startSimulation(shouldFailAtTesting) {
+        if (isRunning) return;
+        resetPipeline();
+        isRunning = true;
+        runPipelineBtn.disabled = true;
+        simulateFailureBtn.disabled = true;
+
+        const failStageIndex = 2; // Automated Testing
+        let completedCount = 0;
+
+        setExecText(execStatus, "Running", "is-running");
+        setExecText(execResult, "In Progress", "is-running");
+        simSummaryNote.textContent = shouldFailAtTesting
+          ? "Local simulation active (error demonstration mode)..."
+          : "Local simulation active — executing all 5 stages...";
+
+        function runStep(index) {
+          if (index >= stages.length) {
+            isRunning = false;
+            runPipelineBtn.disabled = false;
+            simulateFailureBtn.disabled = false;
+            setExecText(execCurrentStage, "Deployment (Complete)", "is-success");
+            setExecText(execStatus, "Completed", "is-success");
+            setExecText(execResult, "Success — Deployed", "is-success");
+            simSummaryNote.textContent = "Local simulation complete — all 5 stages passed";
+            return;
+          }
+
+          const node = stageNodes[index];
+          selectStage(index);
+          setNodeState(node, "running", "Running");
+          setExecText(execCurrentStage, stages[index].name + " (Stage " + (index + 1) + ")", "is-running");
+
+          const timer = setTimeout(() => {
+            if (shouldFailAtTesting && index === failStageIndex) {
+              setNodeState(node, "failed", "Failed");
+              if (connectors[index]) {
+                connectors[index].classList.add("is-failed");
+              }
+              for (let i = index + 1; i < stageNodes.length; i++) {
+                setNodeState(stageNodes[i], "halted", "Halted");
+                if (connectors[i]) {
+                  connectors[i].classList.add("is-failed");
+                }
+              }
+
+              execProgressBar.classList.add("is-failed");
+              execProgressBar.style.width = (((index + 1) / stages.length) * 100) + "%";
+              setExecText(execCurrentStage, "Automated Testing (Failed)", "is-failed");
+              setExecText(execStatus, "Halted", "is-failed");
+              setExecText(execResult, "Failed at Testing", "is-failed");
+              simSummaryNote.textContent = "Simulation halted at Stage 03 (Automated Testing) — downstream stages blocked";
+              failureAlert.classList.add("visible");
+
+              isRunning = false;
+              runPipelineBtn.disabled = false;
+              simulateFailureBtn.disabled = false;
+              return;
+            }
+
+            setNodeState(node, "success", "Success");
+            if (connectors[index]) {
+              connectors[index].classList.add("is-complete");
+            }
+            completedCount += 1;
+            setExecText(execCompleted, String(completedCount), "is-success");
+            execProgressBar.style.width = ((completedCount / stages.length) * 100) + "%";
+
+            const nextTimer = setTimeout(() => runStep(index + 1), 220);
+            activeTimers.push(nextTimer);
+          }, 750);
+
+          activeTimers.push(timer);
+        }
+
+        runStep(0);
+      }
+
       stageNodes.forEach((node, index) => {
         node.addEventListener("click", () => selectStage(index));
       });
 
-      // Illustrative Pipeline Simulation
-      const simulateBtn = document.getElementById("simulateBtn");
-      const simStatusText = document.getElementById("simStatusText");
-      let isSimulating = false;
-
-      function setNodeBadge(node, state, text) {
-        const badge = node.querySelector(".status-badge");
-        badge.className = "status-badge" + (state ? " " + state : "");
-        badge.innerHTML = '<span class="status-dot"></span>' + text;
-      }
-
-      simulateBtn.addEventListener("click", () => {
-        if (isSimulating) return;
-        isSimulating = true;
-        simulateBtn.disabled = true;
-        simStatusText.textContent = "Running illustrative pipeline simulation...";
-
-        stageNodes.forEach((node) => {
-          node.classList.remove("running");
-          setNodeBadge(node, "status-queued", "Queued");
-        });
-
-        let step = 0;
-        function advance() {
-          if (step > 0) {
-            stageNodes[step - 1].classList.remove("running");
-            setNodeBadge(stageNodes[step - 1], "", "Passed");
-          }
-          if (step < stageNodes.length) {
-            const current = stageNodes[step];
-            current.classList.add("running");
-            setNodeBadge(current, "status-running", "Running");
-            selectStage(step);
-            step += 1;
-            setTimeout(advance, 850);
-          } else {
-            isSimulating = false;
-            simulateBtn.disabled = false;
-            simStatusText.textContent = "Illustrative simulation complete — all 5 stages passed";
-          }
-        }
-        advance();
-      });
+      runPipelineBtn.addEventListener("click", () => startSimulation(false));
+      simulateFailureBtn.addEventListener("click", () => startSimulation(true));
+      resetPipelineBtn.addEventListener("click", resetPipeline);
+      retryPipelineBtn.addEventListener("click", () => startSimulation(false));
+      alertResetBtn.addEventListener("click", resetPipeline);
 
       // Demonstration Log Selector
       const runRows = Array.from(document.querySelectorAll(".run-row"));
